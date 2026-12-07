@@ -1,0 +1,115 @@
+/* UI over the 3D stairs. Pastel scene (pastel-signs palette) + 엠플로닉 brand as the accent:
+   ink #111111, orange #F54A02, Work Sans / Pretendard, titles 500 with tight tracking, buttons = 반원 채움, radius 15px.
+   No shadows, no hover lift, no italics, no widened letter-spacing (브랜드 금지 사항). */
+:root {
+  --ink: #111111; --orange: #F54A02; --floor: #d9d9d7; --card: #fbfaf6; --sub: #55524c;
+  --build: #2f5cc9; --care: #2f8a45; --grow: #c98a18;
+  --font: 'Work Sans', 'Pretendard', 'Apple SD Gothic Neo', 'Noto Sans KR', system-ui, sans-serif;
+  --up: cubic-bezier(.16, 1, .3, 1);
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: auto; }
+body { margin: 0; background: var(--floor); color: var(--ink); font-family: var(--font); -webkit-font-smoothing: antialiased; }
+html.embed, html.embed body { overflow: hidden; height: 100%; }
+html.embed #scroller { display: none; }
+
+canvas { position: fixed; inset: 0; z-index: 0; display: block; }
+#scroller > div { height: 100vh; }
+
+#ui { position: fixed; inset: 0; z-index: 2; pointer-events: none; }
+#ui a, #ui button { pointer-events: auto; }
+
+/* a slide's copy: text only, no box — left for BUILD / GROW, right for CARE (the camera puts the 3D on the other side) */
+.card { position: absolute; left: max(60px, calc((100% - 1320px) / 2)); top: 50%; width: min(560px, 42vw);
+  opacity: 0; visibility: hidden; transform: translateY(calc(-50% + 24px));
+  transition: opacity .35s, transform .5s var(--up), visibility 0s .5s; }
+.card.right { left: auto; right: max(96px, calc((100% - 1320px) / 2 + 36px)); text-align: right; }
+.card.open { opacity: 1; visibility: visible; transform: translateY(-50%); transition: opacity .5s .15s, transform .9s var(--up) .15s, visibility 0s; }
+html.nocopy .card { display: none; }
+
+.num { margin: 0 0 16px; font-size: 16px; font-weight: 600; line-height: 1.5; color: var(--orange); }
+.card[data-i="1"] .num { color: var(--build); }
+.card[data-i="2"] .num { color: var(--care); }
+.card[data-i="3"] .num { color: var(--grow); }
+h1, h2 { margin: 0; font-weight: 800; color: var(--ink); word-break: keep-all; }
+h1 { font-size: 48px; line-height: 1.15; letter-spacing: -0.02em; }
+h2 { font-size: 64px; line-height: 1.15; letter-spacing: -0.025em; }
+.sub { margin: 16px 0 0; font-size: 16px; line-height: 1.5; color: var(--sub); word-break: keep-all; }
+.hint { margin: 24px 0 0; font-size: 14px; font-weight: 600; color: var(--sub); }
+.hint span { display: inline-block; animation: bob 1.8s ease-in-out infinite; }
+@keyframes bob { 50% { transform: translateY(4px); } }
+
+/* start: "Let's start." (English display, the logo's orange dot) + a scroll cue at the bottom centre */
+.start h2 { font-size: 88px; line-height: 1.05; letter-spacing: -0.03em; font-weight: 900; }   /* heavier than the step titles (800) */
+.dot { color: var(--orange); }
+.cue { position: absolute; left: 50%; bottom: 36px; display: flex; flex-direction: column; align-items: center; gap: 10px;
+  transform: translateX(-50%); font: 600 13px/1 var(--font); color: var(--ink); transition: opacity .5s, transform .6s var(--up); }
+.cue i { position: relative; display: block; width: 2px; height: 44px; border-radius: 2px; background: rgb(17 17 17 / .15); overflow: hidden; }
+.cue i::after { content: ''; position: absolute; left: 0; top: 0; width: 100%; height: 40%; border-radius: 2px; background: var(--orange);
+  animation: cue 1.8s cubic-bezier(.6, 0, .2, 1) infinite; }
+@keyframes cue { 0% { transform: translateY(-100%); } 100% { transform: translateY(260%); } }
+.cue.hide { opacity: 0; transform: translate(-50%, 12px); pointer-events: none; }
+
+/* the button: 반원 채움 (검정 → 흰 면이 왼쪽에서 차오름, 글자 위로 굴러감) */
+.btn { position: relative; display: inline-flex; align-items: center; height: 56px; margin-top: 28px; padding: 0 28px;
+  border-radius: 15px; background: var(--ink); color: #fff; font: 600 16px/1 var(--font); text-decoration: none;
+  overflow: hidden; isolation: isolate; transition: scale .6s cubic-bezier(.34, 5.56, .64, 1); }
+.btn::before { content: ''; position: absolute; inset: 1px; z-index: -1; border-radius: 14px 50% 50% 14px / 14px 50% 50% 14px;
+  background: #fff; translate: -101% 0; transition: translate .5s cubic-bezier(.4, 0, 0, 1), border-radius .9s cubic-bezier(.4, 0, 0, 1); }
+.btn span { display: block; position: relative; transition: translate .8s var(--up); text-shadow: 0 1.6em 0 var(--ink); }
+.btn:hover, .btn:focus-visible { scale: 1.02 1; outline: none; }
+.btn:hover::before, .btn:focus-visible::before { translate: 0 0; border-radius: 14px; }
+.btn:hover span, .btn:focus-visible span { translate: 0 -1.6em; }
+
+/* step dots, right edge */
+.dots { position: absolute; right: max(16px, calc((100% - 1320px) / 4)); top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; gap: 14px; }
+.dots button { width: 12px; height: 12px; border: 0; padding: 0; border-radius: 50%; cursor: pointer; background: rgb(17 17 17 / .18); transition: background .3s, transform .3s; }
+.dots button.on { background: var(--orange); transform: scale(1.3); }
+.dots button:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+html.embed .dots { display: none; }
+
+.loading { position: absolute; inset: 0; display: grid; place-items: center; background: var(--floor);
+  font: 600 16px/1 var(--font); color: var(--sub); transition: opacity .6s, visibility 0s .6s; z-index: 5; }
+.loading.done { opacity: 0; visibility: hidden; }
+
+/* the next section: For Startups & Brands — inverse face (#000), centred display title + lead, a pill image that widens on scroll.
+   Type from the design system: display 80/1.05 weight 500, body 18/1.6. */
+.next { position: relative; z-index: 3; background: #000; color: #fff; padding: 180px 0 0; }
+.next-in { width: min(1320px, calc(100% - 120px)); margin: 0 auto; text-align: center; }
+.next-title { font-size: 80px; line-height: 1.05; font-weight: 500; letter-spacing: -0.03em; color: #fff; }
+.next-lead { max-width: 760px; margin: 32px auto 0; font-size: 18px; line-height: 1.6; color: rgb(255 255 255 / .64); word-break: keep-all; }
+/* the pill: width/radius are driven by page.js (--w 0..1); it lands at the narrow pill, widens to the content width */
+.slot { --base: 0.6; position: relative; width: calc(var(--base, 0.5) * 100% + (1 - var(--base, 0.5)) * 100% * var(--w, 0)); margin: 88px auto 0;
+  aspect-ratio: 2 / 1; border-radius: var(--r, 999px); overflow: hidden; background: #111; }
+.slot img, .slot video { display: block; width: 100%; height: 100%; object-fit: cover; opacity: 0; }
+.slot.landed img, .slot.landed video { opacity: 1; }
+.next::after { content: ''; display: block; height: 60vh; }   /* room to scroll while the pill widens */
+.cut { position: fixed; left: 0; top: 0; z-index: 4; width: 960px; height: 480px; transform-origin: 0 0; pointer-events: none;
+  overflow: hidden; visibility: hidden; will-change: transform; backface-visibility: hidden; }
+.cut img, .cut video { display: block; width: 100%; height: 100%; object-fit: cover; }
+html.embed .next, html.embed .cut { display: none; }
+
+@media (max-width: 768px) {
+  .next { padding: 110px 0 0; }
+  .next-in { width: calc(100% - 40px); }
+  .next-title { font-size: 44px; }
+  .next-lead { margin-top: 20px; font-size: 16px; }
+  .slot { --base: 0.98; margin-top: 48px; aspect-ratio: 750 / 534; border-radius: 15px; }
+  .card, .card.right { left: 20px; right: 20px; top: auto; bottom: 110px; width: auto; transform: translateY(24px); }
+  .card.open { transform: none; }
+  h2 { font-size: 36px; line-height: 1.15; }
+  .num { font-size: 14px; margin-bottom: 10px; }
+  .dots { display: none; }
+  .start { bottom: 120px; }
+  .start h2 { font-size: 48px; }
+  .cue { bottom: 24px; }
+  .card.start { top: auto; bottom: 120px; }   /* above the scroll cue */
+  /* BUILD·CARE·GROW: the copy sits right under the 3D props, so props + copy read as one block in the middle of the phone */
+  .card[data-i]:not(.start) { top: calc(50% + 72px); bottom: auto; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card, .card.open, .btn, .btn::before, .btn span { transition: none; }
+  .hint span, .cue i::after { animation: none; }
+  .cue { transition: none; }
+}
